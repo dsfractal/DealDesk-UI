@@ -9,27 +9,59 @@ const Login: React.FC = () => {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!userId || !password) {
-      alert('Please enter both User ID and Password');
+      setError('Please enter both User ID and Password');
       return;
     }
 
     setIsLoading(true);
+    setError('');
     
-    // Simulate authentication delay
-    setTimeout(() => {
+    try {
+      // Prepare the form data for Keycloak
+      const formData = new URLSearchParams();
+      formData.append('grant_type', 'password');
+      formData.append('client_id', 'test-client');
+      formData.append('username', userId);
+      formData.append('password', password);
+
+      const response = await fetch('https://fhkeycloakazure.azurewebsites.net/realms/demo/protocol/openid-connect/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: formData.toString(),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        
+        // Store the access token in localStorage for future API calls
+        localStorage.setItem('access_token', data.access_token);
+        localStorage.setItem('refresh_token', data.refresh_token);
+        localStorage.setItem('user_id', userId);
+        
+        setShowSuccess(true);
+        
+        // Show success message for 2 seconds then navigate to dashboard
+        setTimeout(() => {
+          navigate('/dashboard');
+        }, 2000);
+      } else {
+        const errorData = await response.json().catch(() => ({}));
+        setError(errorData.error_description || 'Authentication failed. Please check your credentials.');
+      }
+    } catch (error) {
+      console.error('Authentication error:', error);
+      setError('Network error. Please try again.');
+    } finally {
       setIsLoading(false);
-      setShowSuccess(true);
-      
-      // Show success message for 2 seconds then navigate to dashboard
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 2000);
-    }, 1000);
+    }
   };
 
   return (
@@ -58,6 +90,12 @@ const Login: React.FC = () => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
+              {error && (
+                <div className="bg-red-50 border border-red-200 rounded-md p-3">
+                  <p className="text-sm text-red-600">{error}</p>
+                </div>
+              )}
+              
               <div>
                 <label htmlFor="userId" className="block text-sm font-medium text-gray-700 mb-2">
                   User ID
