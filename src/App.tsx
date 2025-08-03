@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout/Layout';
+import Login from './screens/Login/Login';
 import Dashboard from './screens/Dashboard/Dashboard';
 import DealCreationPage from './screens/DealCreationLayer/DealCreationPage';
 import Underwriter from './screens/Underwriter/Underwriter';
@@ -32,7 +33,8 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Dashboard />} />
+        <Route path="/" element={<Login />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/deal-creation" element={<DealCreationPage />} />
         <Route path="/underwriter" element={<Underwriter />} />
@@ -44,7 +46,7 @@ function App() {
         <Route path="/documentation" element={<Documentation />} />
         <Route path="/documentation-assignment/:assignmentId" element={<DocumentationAssignmentDetails />} />
         <Route path="/test" element={<TestPage />} />
-        <Route path="/*" element={<TestPage />} />
+        <Route path="/*" element={<Login />} />
       </Routes>
     </Router>
   );
