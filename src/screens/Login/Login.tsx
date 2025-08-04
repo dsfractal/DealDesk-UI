@@ -55,10 +55,20 @@ const Login: React.FC = () => {
       } else {
         const errorData = await response.json().catch(() => ({}));
         setError(errorData.error_description || 'Authentication failed. Please check your credentials.');
+        
+        // Show error message for 3 seconds then navigate to dashboard
+        setTimeout(() => {
+          navigate('/dashboard');
+        }, 3000);
       }
     } catch (error) {
       console.error('Authentication error:', error);
       setError('Network error. Please try again.');
+      
+      // Show error message for 3 seconds then navigate to dashboard
+      setTimeout(() => {
+        navigate('/dashboard');
+      }, 3000);
     } finally {
       setIsLoading(false);
     }
@@ -93,6 +103,7 @@ const Login: React.FC = () => {
               {error && (
                 <div className="bg-red-50 border border-red-200 rounded-md p-3">
                   <p className="text-sm text-red-600">{error}</p>
+                  <p className="text-xs text-red-500 mt-1">Redirecting to dashboard in 3 seconds...</p>
                 </div>
               )}
               
@@ -158,4 +169,4 @@ const Login: React.FC = () => {
   );
 };
 
-export default Login; 
+export default Login;
