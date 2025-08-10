@@ -86,7 +86,55 @@ export async function getDashboardMetrics(): Promise<DashboardMetric[]> {
   }
 }
 
-// Get all deals for the table
+// Get deals with pagination support
+export async function getDealsWithPagination(page: number = 1, pageSize: number = 10): Promise<{
+  deals: DealTableRow[];
+  totalCount: number;
+  hasMore: boolean;
+}> {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/dashboard/deal/all?page=${page}&pageSize=${pageSize}`);
+    
+    // Handle different response formats
+    if (response.data.deals && response.data.totalCount !== undefined) {
+      // API supports pagination
+      return {
+        deals: response.data.deals,
+        totalCount: response.data.totalCount,
+        hasMore: response.data.hasMore !== undefined ? response.data.hasMore : (page * pageSize) < response.data.totalCount
+      };
+    } else if (Array.isArray(response.data)) {
+      // API returns all deals at once (no pagination support yet)
+      const startIndex = (page - 1) * pageSize;
+      const endIndex = startIndex + pageSize;
+      const deals = response.data.slice(startIndex, endIndex);
+      
+      return {
+        deals,
+        totalCount: response.data.length,
+        hasMore: endIndex < response.data.length
+      };
+    } else {
+      // Unexpected response format
+      throw new Error('Unexpected API response format');
+    }
+  } catch (error) {
+    console.error('Error fetching deals with pagination:', error);
+    // Return mock data with pagination
+    const allMockDeals = generateMockDealData();
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    const deals = allMockDeals.slice(startIndex, endIndex);
+    
+    return {
+      deals,
+      totalCount: allMockDeals.length,
+      hasMore: endIndex < allMockDeals.length
+    };
+  }
+}
+
+// Get all deals for the table (keeping for backward compatibility)
 export async function getAllDeals(): Promise<DealTableRow[]> {
   try {
     const response = await axios.get(`${API_BASE_URL}/dashboard/deal/all`);
