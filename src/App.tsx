@@ -12,6 +12,7 @@ import Legal from './screens/Legal/Legal';
 import LegalAssignmentDetails from './screens/LegalAssignmentDetails/LegalAssignmentDetails';
 import Documentation from './screens/Documentation/Documentation';
 import DocumentationAssignmentDetails from './screens/DocumentationAssignmentDetails/DocumentationAssignmentDetails';
+import Settings from './screens/Settings/Settings';
 
 // Simple test component wrapped in Layout
 const TestPage = () => (
@@ -45,6 +46,7 @@ function App() {
         <Route path="/legal-assignment/:assignmentId" element={<LegalAssignmentDetails />} />
         <Route path="/documentation" element={<Documentation />} />
         <Route path="/documentation-assignment/:assignmentId" element={<DocumentationAssignmentDetails />} />
+        <Route path="/settings" element={<Settings />} />
         <Route path="/test" element={<TestPage />} />
         <Route path="/*" element={<Login />} />
       </Routes>

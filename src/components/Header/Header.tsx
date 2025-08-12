@@ -2,9 +2,11 @@
  * Header.tsx
  * Main header component with user info, settings, and view toggle.
  */
-import React from 'react';
+import React, { useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Settings, LogOut, Bell } from 'lucide-react';
 import Toggle from '../../template components/components/ui/Toggle';
+import NotificationsDropdown from './NotificationsDropdown';
 
 interface HeaderProps {
   userEmail?: string;
@@ -15,7 +17,22 @@ const Header: React.FC<HeaderProps> = ({
   userEmail = 'laxman.narayanan@fractalhive.com',
   employeeId = 'FH240002'
 }) => {
-  const [isManager, setIsManager] = React.useState(false);
+  const navigate = useNavigate();
+  const [isManager, setIsManager] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notificationsButtonRef = useRef<HTMLButtonElement>(null);
+
+  const handleSettingsClick = () => {
+    navigate('/settings');
+  };
+
+  const handleLogout = () => {
+    // Add logout logic here
+    if (confirm('Are you sure you want to logout?')) {
+      // Clear user session, redirect to login, etc.
+      navigate('/login');
+    }
+  };
 
   return (
     <header className="sticky top-0 h-16 flex items-center justify-between px-6 border-b border-gray-200 bg-white transition-all duration-300 ease-in-out z-20">
@@ -39,14 +56,43 @@ const Header: React.FC<HeaderProps> = ({
           onChange={setIsManager}
         />
         <div className="flex items-center space-x-4">
-          <button className="p-2 text-gray-600 hover:text-gray-900 transition-colors">
+          {/* Settings Button */}
+          <button 
+            onClick={handleSettingsClick}
+            className="p-2 text-gray-600 hover:text-gray-900 transition-colors"
+            title="Settings"
+          >
             <Settings className="w-5 h-5" />
           </button>
-          {/* Notifications Icon (no logic, no dropdown) */}
-          <button className="p-2 text-gray-600 hover:text-gray-900 transition-colors" aria-label="Show notifications">
-            <Bell className="w-5 h-5" />
-          </button>
-          <button className="p-2 text-gray-600 hover:text-gray-900 transition-colors">
+          
+          {/* Notifications Button with Dropdown */}
+          <div className="relative">
+            <button 
+              ref={notificationsButtonRef}
+              onClick={() => setNotificationsOpen(!notificationsOpen)}
+              className="p-2 text-gray-600 hover:text-gray-900 transition-colors relative"
+              title="Notifications"
+            >
+              <Bell className="w-5 h-5" />
+              {/* Notification Badge */}
+              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">
+                3
+              </span>
+            </button>
+            
+            <NotificationsDropdown
+              isOpen={notificationsOpen}
+              onClose={() => setNotificationsOpen(false)}
+              triggerRef={notificationsButtonRef}
+            />
+          </div>
+          
+          {/* Logout Button */}
+          <button 
+            onClick={handleLogout}
+            className="p-2 text-gray-600 hover:text-gray-900 transition-colors"
+            title="Logout"
+          >
             <LogOut className="w-5 h-5" />
           </button>
         </div>
